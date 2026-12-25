@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "bladez",
+  "kind": "instrument",
+  "style": "polysynth",
+  "family": "Synth",
+  "tags": ["analog-modeling", "layers", "brass", "strings", "mpe", "ring-mod", "ribbon"],
+  "clap": ["instrument", "synthesizer", "stereo"],
+  "vst3": "Instrument|Synth"
+}

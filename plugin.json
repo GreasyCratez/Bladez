@@ -1,0 +1,19 @@
+{
+  "name": "Bladez",
+  "manufacturer": "GreasyCratez",
+  "version": "0.2.1",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "Bldz",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "supportsMPE": true,
+  "author": "GreasyCratez",
+  "file32": "VST/bladez-arm32.so",
+  "file64": "VST/bladez-arm64.so",
+  "description": "Dual-layer polysynth in the spirit of the giant touch-sensitive analog polys of 1977: two complete synths per note, each with its own oscillator, resonant high-pass and low-pass, five-stage filter envelope and touch controls. Eight slightly different voice circuits, polyphonic pressure for brightness and swell (MPE, poly or channel aftertouch), ring modulator, sub oscillator, ribbon, chorus / tremolo, tape echo and a big hall.",
+  "url": "https://greasy.wtf/cratez",
+  "license": "MIT"
+}
