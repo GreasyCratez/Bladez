@@ -1,4 +1,4 @@
-# GreasyCratez Bladez 0.2.1
+# GreasyCratez Bladez 0.2.2
 
 ![Bladez](docs/screenshots/bladez.png)
 
@@ -91,6 +91,7 @@ The panels in `tools/chassis/` are already rendered. To change them: `python too
 
 ## Changes
 
+- 0.2.2: the ribbon's cursor returns to the middle when you let go, and a downward slide from there reaches the full dive.
 - 0.2.1: first public release. Fuller low end than the earlier test builds (the two layers now start in step).
 
 ## Contact

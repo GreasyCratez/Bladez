@@ -280,7 +280,7 @@ int main(int argc, char** argv)
         s.put(k_ribbon, 40); s.run(0.2); s.put(k_ribbon, -10); s.run(0.2); s.clear(); s.run(0.9);
         const double d1 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256);
         printf("      ribbon down a quarter of the strip: %.0f cents\n", d1);
-        check(std::fabs(d1 + 900) < 6, "ribbon bends down, a little further than up (%.0f cents)", d1);
+        check(std::fabs(d1 + 990) < 8, "ribbon bends down, a little further than up (%.0f cents)", d1);
         s.put(k_ribbon, 0); s.run(0.2); s.put(k_ribbon, -90); s.run(0.2); s.put(k_ribbon, 90); s.run(0.2); s.clear(); s.run(0.9);
         const double u1 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256);
         check(std::fabs(u1 - 1200) < 8, "ribbon stops an octave up, however far the slide (%.0f cents)", u1);

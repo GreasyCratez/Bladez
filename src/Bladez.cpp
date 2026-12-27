@@ -54,6 +54,7 @@ class Bladez : public mpc::Plugin
     // Ribbon: where the finger landed is zero, like the original's
     float ribVal_ = 0, ribRef_ = 0, ribBend_ = 0;
     int ribZero_ = 0, ribStill_ = 0;
+    int ribHome_ = 0;                               // samples until the strip's centre is reported a second time
 
     // Things that write other parameters: tone selectors, copy, swap
     int tone_[2]{}, toneWas_[2]{};
@@ -70,7 +71,7 @@ class Bladez : public mpc::Plugin
         info.vendor = "GreasyCratez";
         info.isInstrument = true;
         info.uniqueId = MPC_FOURCC('B', 'l', 'd', 'z');
-        info.version = 2010; // 0.2.1
+        info.version = 2020; // 0.2.2
         info.numInputs = 0;
         info.numOutputs = 2;
         info.tailSamples = 882000;
@@ -188,13 +189,22 @@ class Bladez : public mpc::Plugin
         if (v != 0.0f)
         {
             // Lopsided, like the original: up stops at Ribbon Range (half the strip reaches it). Down starts at the same
-            // rate, then dives away until the oscillators all but stop (-150 semitones is a fraction of a hertz).
+            // rate, then dives away, so that half the strip is enough, until the oscillators all but stop (-150 semitones is a fraction of a hertz).
             const float x = clampf((v - ribRef_) * 0.01f, -2.0f, 2.0f), y = -x;
             ribZero_ = (int)(0.03f * sr_);
-            ribBend_ = x >= 0.0f ? std::min(x, 1.0f) * range : -std::min(y * (range + 24.0f * y * y), 150.0f);
+            ribBend_ = x >= 0.0f ? std::min(x, 1.0f) * range : -std::min(y * (range + 24.0f * y * y + 114.0f * y * y * y * y * y * y), 150.0f);
         }
-        else if (ribZero_ > 0) { ribZero_ -= n; if (ribZero_ <= 0) ribBend_ = 0.0f; }     // let go: pitch springs back
+        else if (ribZero_ > 0)                                        // let go: pitch springs back
+        {
+            ribZero_ -= n;
+            if (ribZero_ <= 0) { ribBend_ = 0.0f; ribHome_ = (int)(0.06f * sr_); reportRibbon(0.02f); }
+        }
+        if (ribHome_ > 0 && (ribHome_ -= n) <= 0 && v == 0.0f) reportRibbon(0.0f);
     }
+
+    // The MPC puts the value back to the centre on release but leaves the cursor where the finger lifted. Reporting a
+    // hair off centre (still read as zero) and then the centre itself makes it see a change and redraw.
+    void reportRibbon(float v) { set(k_ribbon, v); notifyHostParameterChanged(k_ribbon); }
 
     // ----- keys that write other parameters --------------------------------------------------------------------------
     void write(int i, float v, Patch& p)
@@ -294,7 +304,7 @@ class Bladez : public mpc::Plugin
         mpeIn_.reset(); ccMap_.reset();
         bend_ = wheel_ = chanAt_ = 0; pedal_ = 1; hold_ = false;
         for (float& a : polyAt_) a = 0;
-        ribVal_ = p[k_ribbon]; ribRef_ = ribVal_; ribBend_ = 0; ribZero_ = 0; ribStill_ = 1 << 28;
+        ribVal_ = p[k_ribbon]; ribRef_ = ribVal_; ribBend_ = 0; ribZero_ = 0; ribHome_ = 0; ribStill_ = 1 << 28;
         for (int s = 0; s < 2; ++s) tone_[s] = std::min(kTones - 1, std::max(0, (int)(p[(size_t)(s ? k_tone2 : k_tone1)] + 0.5f)));
         for (bool& d : dirty_) d = false;
         dirtyNext_ = -1; lock_ = 0; quiet_ = (int)(2.0f * sr_);

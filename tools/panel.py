@@ -9,7 +9,7 @@ Ranges marked HW are the 1977 instrument's own (service manual / owner's manual)
 import json
 import pathlib
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 UID = "Bldz"
 DESCRIPTION = (
     "Dual-layer polysynth in the spirit of the giant touch-sensitive analog polys of 1977: two complete synths per note, "
