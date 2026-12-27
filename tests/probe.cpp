@@ -276,19 +276,28 @@ int main(int argc, char** argv)
         const double c1 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256); s.put(k_ribbon, 90); s.run(0.2); s.clear(); s.run(0.9);
         const double c2 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256); s.put(k_ribbon, 0); s.run(0.2); s.clear(); s.run(0.9);
         const double c3 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256);
-        check(std::fabs(c1) < 2 && std::fabs(c2 - 600) < 6 && std::fabs(c3) < 2, "ribbon: touch is zero, a quarter of the strip up is %.0f cents, let go is %.0f", c2, c3);
+        check(std::fabs(c1) < 2 && std::fabs(c2 - 663) < 6 && std::fabs(c3) < 2, "ribbon: touch is zero, about half the felt up is %.0f cents, let go is %.0f", c2, c3);
         s.put(k_ribbon, 40); s.run(0.2); s.put(k_ribbon, -10); s.run(0.2); s.clear(); s.run(0.9);
         const double d1 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256);
-        printf("      ribbon down a quarter of the strip: %.0f cents\n", d1);
-        check(std::fabs(d1 + 990) < 8, "ribbon bends down, a little further than up (%.0f cents)", d1);
+        printf("      ribbon down about half the felt: %.0f cents\n", d1);
+        check(std::fabs(d1 + 1247) < 10, "ribbon bends down, a little further than up (%.0f cents)", d1);
         s.put(k_ribbon, 0); s.run(0.2); s.put(k_ribbon, -90); s.run(0.2); s.put(k_ribbon, 90); s.run(0.2); s.clear(); s.run(0.9);
         const double u1 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256);
         check(std::fabs(u1 - 1200) < 8, "ribbon stops an octave up, however far the slide (%.0f cents)", u1);
-        s.put(k_ribbon, 0); s.run(0.2); s.put(k_ribbon, 90); s.run(0.2); s.put(k_ribbon, -100); s.run(1.0); s.clear(); s.run(0.9);
+        s.put(k_ribbon, 0); s.run(0.2); s.put(k_ribbon, 90); s.run(0.2); s.put(k_ribbon, -99); s.run(1.0); s.clear(); s.run(0.9);
         check(finite(s.L) && finite(s.R) && rms(s.L) < 0.01, "ribbon dives out of hearing over the whole strip (%.1f dB)", db(rms(s.L)));
         s.put(k_ribbon, 0); s.run(0.3); s.clear(); s.run(0.9);
         const double b1 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256);
         check(std::fabs(b1) < 2, "ribbon comes back from the dive in tune (%.0f cents)", b1);
+        s.put(k_ribbon, 60); s.run(0.2); s.put(k_ribbon, -100); s.run(0.4); s.clear(); s.run(0.9);   // what the MPC sends on lift
+        const double l1 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256);
+        check(std::fabs(l1) < 2 && std::fabs(s.p->get(k_ribbon)) < 0.01f, "ribbon lifted: in tune (%.0f cents), value back in the middle (%.2f)", l1, (double)s.p->get(k_ribbon));
+        s.put(k_ribbon, -45); s.run(0.2); s.put(k_ribbon, 45.5f); s.run(0.2); s.clear(); s.run(0.9);
+        const double w1 = 1200 * std::log2(peakHz(s.L, 0) / 261.6256);
+        check(std::fabs(w1 - 1200) < 8, "ribbon: one length of the felt up is the whole range (%.0f cents)", w1);
+        s.put(k_ribbon, 0); s.run(0.3); s.put(k_ribbon, 45); s.run(0.2); s.put(k_ribbon, -45.5f); s.run(1.0); s.clear(); s.run(0.9);
+        check(finite(s.L) && rms(s.L) < 0.01, "ribbon: one length of the felt down is the whole dive (%.1f dB)", db(rms(s.L)));
+        s.put(k_ribbon, 0); s.run(0.3);
         for (int m = 0; m < 5; ++m)
         {
             Rig t; t.dry(); t.put(k_voices, (float)m); t.put(k_gtime, m & 1 ? 0.5f : 0.f); t.run(0.1);

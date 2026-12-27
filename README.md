@@ -1,4 +1,4 @@
-# GreasyCratez Bladez 0.2.2
+# GreasyCratez Bladez 0.2.4
 
 ![Bladez](docs/screenshots/bladez.png)
 
@@ -25,7 +25,8 @@ touch-sensitive polysynths of the late 1970s: slow brass, wide strings, and a lo
 - **Ring modulator** with its own attack and decay, a **sub oscillator** (six shapes), keyboard control for brightness and
   level at both ends of the keys, two kinds of **sustain**, and **slide or stepped glide**.
 - **Ribbon.** Where you first touch is zero; let go and it springs back. Right bends up, as far as Ribbon Range (an octave
-  as set). Left bends down, then dives: with room to slide, the pitch falls until the notes all but stop.
+  as set). Left bends down, then dives until the notes all but stop. The whole length of the strip gives the whole
+  effect either way. There is no cursor.
 - **Chorus / tremolo, tape echo, a slow moving hall**, drive and width.
 - **24 tone keys**, 12 for each layer. One press sets a whole layer. They write the real sliders, so you can carry on from there.
 - **63 programs**, matched in loudness.
@@ -91,6 +92,9 @@ The panels in `tools/chassis/` are already rendered. To change them: `python too
 
 ## Changes
 
+- 0.2.4: the ribbon has no cursor. Each direction uses the whole length of the strip, and a long downward slide no
+  longer jumps back.
+- 0.2.3: letting go of the ribbon now puts the cursor back in the middle and the pitch back in tune.
 - 0.2.2: the ribbon's cursor returns to the middle when you let go, and a downward slide from there reaches the full dive.
 - 0.2.1: first public release. Fuller low end than the earlier test builds (the two layers now start in step).
 

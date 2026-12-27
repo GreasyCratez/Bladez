@@ -105,7 +105,7 @@ def page(name):
         text(d, 52, y0 + 28, "touch is zero", 20, SOFT, "lm", 0, "medium")
         c = (x0 + x1) / 2.0
         for i in range(-12, 13):
-            xx = c + i * (x1 - x0 - G.RIBBON_THUMB) / 24.0
+            xx = c + i * (x1 - x0 - 58) / 24.0
             line(d, xx, y0 - 13, xx, y0 - (5 if i % 12 else 3), INK if i % 12 == 0 else SOFT, 1.8 if i % 12 == 0 else 1.2)
     im.save(os.path.join(OUT, "print_%s.png" % slug(name)))
     # Key caps: one sheet the size of the page, each cap in its own colour with its name on it.

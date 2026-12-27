@@ -71,7 +71,7 @@ class Bladez : public mpc::Plugin
         info.vendor = "GreasyCratez";
         info.isInstrument = true;
         info.uniqueId = MPC_FOURCC('B', 'l', 'd', 'z');
-        info.version = 2020; // 0.2.2
+        info.version = 2040; // 0.2.4
         info.numInputs = 0;
         info.numOutputs = 2;
         info.tailSamples = 882000;
@@ -181,16 +181,23 @@ class Bladez : public mpc::Plugin
         }
     }
 
+    // How far the value moves over one length of the felt: 200 * felt / touch travel (make_skin.py, RIBBON_TRAVEL).
+    static constexpr float kRibbonFull = 90.5f;
+
     void ribbon(float v, float range, int n)
     {
+        // Lifting the finger: the MPC's ResetOnGestureEnd drops the strip to its far left end, not to the middle. So the
+        // far left end means "let go": take it as zero and put the value back in the middle ourselves. The strip's touch area is
+        // wider than the felt (make_skin.py), so that a slide on the felt never gets to that end.
+        if (v <= -99.95f) { v = 0.0f; if (ribHome_ <= 0) { ribHome_ = (int)(0.06f * sr_); reportRibbon(0.02f); } }
         if (std::fabs(v) < 0.05f) v = 0.0f;
         if (v == ribVal_) ribStill_ = std::min(ribStill_ + n, 1 << 28);
         else { if (ribVal_ == 0.0f && ribZero_ <= 0) ribRef_ = v; ribVal_ = v; ribStill_ = 0; }
         if (v != 0.0f)
         {
-            // Lopsided, like the original: up stops at Ribbon Range (half the strip reaches it). Down starts at the same
-            // rate, then dives away, so that half the strip is enough, until the oscillators all but stop (-150 semitones is a fraction of a hertz).
-            const float x = clampf((v - ribRef_) * 0.01f, -2.0f, 2.0f), y = -x;
+            // Lopsided, like the original: up stops at Ribbon Range (the whole length of the felt reaches it). Down starts at
+            // the same rate, then dives away, so that by the whole length until the oscillators all but stop (-150 semitones is a fraction of a hertz).
+            const float x = clampf((v - ribRef_) / kRibbonFull, -2.0f, 2.0f), y = -x;
             ribZero_ = (int)(0.03f * sr_);
             ribBend_ = x >= 0.0f ? std::min(x, 1.0f) * range : -std::min(y * (range + 24.0f * y * y + 114.0f * y * y * y * y * y * y), 150.0f);
         }
@@ -202,7 +209,7 @@ class Bladez : public mpc::Plugin
         if (ribHome_ > 0 && (ribHome_ -= n) <= 0 && v == 0.0f) reportRibbon(0.0f);
     }
 
-    // The MPC puts the value back to the centre on release but leaves the cursor where the finger lifted. Reporting a
+    // The plugin's own change of value is what makes the MPC move the cursor. Reporting a
     // hair off centre (still read as zero) and then the centre itself makes it see a change and redraw.
     void reportRibbon(float v) { set(k_ribbon, v); notifyHostParameterChanged(k_ribbon); }
 

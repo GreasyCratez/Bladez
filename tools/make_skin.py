@@ -151,22 +151,18 @@ def lamps():
 
 
 def ribbon():
-    """A long slider that springs back: ResetOnGestureEnd returns the parameter to its default (0) when the finger lifts."""
+    """The felt strip, with no cursor. ResetOnGestureEnd sends the far left end (0) when the finger lifts, which the plugin
+    reads as "let go". The touch area runs well past both ends of the felt (and off the screen), for two reasons: a slide on
+    the felt never reaches that far left end, and either direction has the felt's whole length to travel."""
     x0, y0, x1, y1 = G.RIBBON
-    w, h = G.RIBBON_THUMB, y1 - y0
-    glow = Image.new("RGBA", (w * 2, h * 2))
-    d = ImageDraw.Draw(glow)
-    d.ellipse((w - 22, 26, w + 22, 2 * h - 26), fill=(255, 176, 92, 120))
-    glow = glow.filter(ImageFilter.GaussianBlur(13))
-    d = ImageDraw.Draw(glow)
-    d.rounded_rectangle((w - 4, 34, w + 4, 2 * h - 34), radius=4, fill=(255, 226, 176, 235))
-    glow = glow.filter(ImageFilter.GaussianBlur(1.2)).resize((w, h), Image.LANCZOS)
-    assets["ribbon_touch.png"] = glow
+    h = y1 - y0
+    w = G.RIBBON_THUMB
+    assets["ribbon_touch.png"] = Image.new("RGBA", (w, h))
     i = ID["ribbon"]
-    kids.append(entry("Ribbon", "Slider", slider_data("ribbon_touch.png", "Horizontal", "Data"), rect(x0, y0, x1 - x0, h), "No", "Show", "Always",
+    cx, half = (x0 + x1) // 2, (G.RIBBON_TRAVEL + w) // 2
+    kids.append(entry("Ribbon", "Slider", slider_data("ribbon_touch.png", "Horizontal", "Data"), rect(cx - half, y0, 2 * half, h), "No", "Show", "Always",
                       remap=[("Data", "ResetOnGestureEnd/" + handle(i))]))
     touch.append((len(tabs), P[i]["name"], x0, y0, x1 - x0, h))
-    fg.alpha_composite(glow, (int((x0 + x1 - w) / 2), y0))
 
 
 def qmap(groups):

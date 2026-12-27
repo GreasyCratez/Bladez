@@ -140,7 +140,8 @@ TONE_X, TONE_W = 80, (X1 - 80) / 12.0
 LAMPS = [(1004 + 26 * k, HEADER_Y) for k in range(8)]
 LAMP_R = 8
 RIBBON = (204, 510, 1230, 602)                          # the felt strip
-RIBBON_THUMB = 58
+RIBBON_THUMB = 4                                        # invisible: the strip shows no cursor
+RIBBON_TRAVEL = 2266                                    # touch travel in px; Bladez.cpp's kRibbonFull follows it
 MPE_BUTTON = (52, 566)
 
 
